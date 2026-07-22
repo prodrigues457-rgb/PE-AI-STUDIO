@@ -14,9 +14,9 @@ from atlas.project_brain.domain import (
     ExecutionEngine,
     IngestionStatus,
     ProjectBrain,
-    WorkflowAdvanced,
     ProjectStageBlocked,
     SourceReference,
+    WorkflowAdvanced,
     WorkflowStage,
 )
 from shared.domain.errors import BusinessRuleViolationError

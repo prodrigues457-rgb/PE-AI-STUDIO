@@ -17,9 +17,9 @@ from atlas.project_brain.domain.events import (
     GeometryReferenceRegistered,
     MeetingRecorded,
     ProjectBrainCreated,
-    WorkflowAdvanced,
     ProjectStageBlocked,
     TaskCreated,
+    WorkflowAdvanced,
 )
 from atlas.project_brain.domain.services.authorship_guard import AuthorshipGuard
 from atlas.project_brain.domain.value_objects.brand_profile import BrandProfile
