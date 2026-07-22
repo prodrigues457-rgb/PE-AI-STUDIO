@@ -1,15 +1,31 @@
 __pycache__/
 .venv/
 *.pyc
+*.pyo
+*~
 .DS_Store
+
+# Test and type caches
 .ruff_cache/
 .mypy_cache/
 .pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
+
+# Build artifacts
 dist/
 build/
 *.egg-info/
-.pre-commit-config.yaml.bak
 
+# Tool caches
 .import_linter_cache/
+.grimp_cache/
+
+# IDE and editor
+.cursor/
+.idea/
+.vscode/
+
+# Local backups
+.pre-commit-config.yaml.bak
