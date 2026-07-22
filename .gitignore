@@ -1,0 +1,15 @@
+__pycache__/
+.venv/
+*.pyc
+.DS_Store
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+.pre-commit-config.yaml.bak
+
+.import_linter_cache/
