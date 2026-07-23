@@ -9,15 +9,15 @@ Tier-1 architecture documents must match **Implementation Version** and **Relate
 
 | Field | Value |
 |-------|-------|
-| **Current Sprint** | 1.4 |
-| **Implementation Version** | Sprint 1.4 |
+| **Current Sprint** | 2 |
+| **Implementation Version** | Sprint 2 |
 | **Architecture Version** | 1.0 |
 | **Last Sprint Close** | 2026-07-22 |
 | **Active Bounded Context** | `atlas/project_brain/` |
-| **Test Count** | 142 |
-| **Next Sprint** | 2 — persistent repository |
+| **Test Count** | 173 (172 passing, 1 skipped) |
+| **Next Sprint** | 3 — messaging / domain event bus |
 
-**Authoritative code status:** [Sprint 1.4 Validation](SPRINT_1.4_VALIDATION.md)
+**Authoritative code status:** [Sprint 2 Validation](SPRINT_2_VALIDATION.md)
 
 ---
 
@@ -26,3 +26,4 @@ Tier-1 architecture documents must match **Implementation Version** and **Relate
 | Version | Date | Changes |
 |---------|------|---------|
 | 1.0 | 2026-07-22 | Initial registry — Documentation Freshness Governance Phase 1 |
+| 1.1 | 2026-07-22 | Sprint 2 close — persistent repository adapters |

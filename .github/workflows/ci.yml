@@ -39,3 +39,7 @@ jobs:
 
       - name: Import linter
         run: python scripts/run_import_linter.py
+
+      - name: Documentation Gate (Phase 1 warning)
+        continue-on-error: true
+        run: python scripts/check_documentation.py --warn-only

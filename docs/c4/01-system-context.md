@@ -7,8 +7,8 @@
 | **Version** | 1.0 |
 | **Status** | Active |
 | **Architecture Version** | 1.0 |
-| **Implementation Version** | Sprint 1.4 |
-| **Related Sprint** | 1.4 |
+| **Implementation Version** | Sprint 2 |
+| **Related Sprint** | 2 |
 | **Related ADRs** | ADR-0012, ADR-0014 |
 | **Owner** | Architecture team |
 | **Last Reviewed** | 2026-07-22 |

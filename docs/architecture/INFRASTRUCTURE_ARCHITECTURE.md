@@ -7,14 +7,14 @@
 | **Version** | 1.0 |
 | **Status** | Active |
 | **Architecture Version** | 1.0 |
-| **Implementation Version** | Sprint 1.4 |
-| **Related Sprint** | 1.4 |
-| **Related ADRs** | ADR-0001, ADR-0006, ADR-0012, ADR-0013, ADR-0014, ADR-0025, ADR-0027 |
+| **Implementation Version** | Sprint 2 |
+| **Related Sprint** | 2 |
+| **Related ADRs** | ADR-0001, ADR-0006, ADR-0012, ADR-0013, ADR-0014, ADR-0025, ADR-0027, ADR-0028 |
 | **Owner** | Infrastructure architecture team |
 | **Last Reviewed** | 2026-07-22 |
 
 **Document type:** Official architecture reference  
-**Scope:** Infrastructure Layer — Project Brain bounded context (Sprint 1.4)  
+**Scope:** Infrastructure Layer — Project Brain bounded context (Sprint 2)  
 **Audience:** Senior engineers, architects, technical leads  
 **Parent references:** [Software Architecture Bible](../Software_Architecture_Bible.md), [C4 Level 4 — Code Organization](../c4/04-code-organization.md), [ADR-0001](../../adr/0001-clean-architecture-layers.md)
 
@@ -93,9 +93,9 @@ Within `atlas/project_brain/infrastructure/`:
 
 ```
 infrastructure/
-├── repositories/     # ProjectBrainRepository adapters
-├── persistence/        # Future: ORM mappings, migrations, connection pools
-└── mappers/            # Future: storage ↔ aggregate translation
+├── repositories/     # ProjectBrainRepository adapters (InMemory, SQLite, PostgreSQL)
+├── persistence/      # ORM models, Alembic migrations, engine factory
+└── mappers/          # Aggregate snapshot ↔ storage row translation
 ```
 
 The Infrastructure Layer answers: *How are application port contracts fulfilled in the real world?*
@@ -108,7 +108,7 @@ The Infrastructure Layer answers: *How are application port contracts fulfilled 
 |----------------|------------------------|
 | Aggregate persistence | Repository adapters |
 | In-memory development storage | `InMemoryProjectBrainRepository` |
-| Future SQLite/PostgreSQL | Persistent repository adapters (Sprint 2) |
+| SQLite / PostgreSQL persistence | `SqliteProjectBrainRepository`, `PostgresProjectBrainRepository` (Sprint 2) |
 | Future document parsing | Parser adapters (deferred) |
 | Future event bus client | Event publisher adapter (Sprint 3) |
 | Adapter registration | Composition root in `api/dependencies.py` |
@@ -133,7 +133,7 @@ infrastructure/  →  domain/  +  external libraries
 | From | May import |
 |------|------------|
 | `repositories/` | `domain/entities/`, `domain/ports/`, standard library |
-| Future `persistence/` | ORM libraries, database drivers |
+| Future `persistence/` | ORM libraries, database drivers, Alembic |
 | Future `parsers/` | PDF/DWG libraries, `ai_gateway/` |
 | Composition root (`api/dependencies.py`) | `infrastructure/repositories/`, `application/use_cases/` |
 
@@ -187,7 +187,9 @@ create_container()
         ↓
 configure_container()
         ↓
-Instantiate InMemoryProjectBrainRepository()
+create_project_brain_repository()   ← reads PE_REPOSITORY_ADAPTER
+        ↓
+Instantiate selected adapter (memory | sqlite | postgres)
         ↓
 Register ProjectBrainRepository → adapter instance
         ↓
@@ -204,23 +206,29 @@ Adapters are **constructed once at startup**, resolved per request through depen
 
 ### Repository adapters
 
-**`InMemoryProjectBrainRepository`** (Sprint 1.4) — process-memory dictionary keyed by `ProjectId`. Stores live aggregate instances. Suitable for development, unit tests, and API integration tests.
+**`InMemoryProjectBrainRepository`** (Sprint 1.4) — process-memory dictionary keyed by `ProjectId`. Suitable for development, unit tests, and default API runs.
+
+**`SqliteProjectBrainRepository`** (Sprint 2) — file-backed SQLite adapter; runs Alembic migrations on init.
+
+**`PostgresProjectBrainRepository`** (Sprint 2) — production adapter; requires `DATABASE_URL`; uses JSONB for snapshot storage.
+
+**`_sql_base.py`** (Sprint 2) — shared SQL save/get/exists/list/delete logic used by SQLite and PostgreSQL adapters.
 
 | Method | Behavior |
 |--------|----------|
-| `save` | Upsert aggregate in memory store |
+| `save` | Upsert aggregate (memory dict or SQL row) |
 | `get_by_id` | Return aggregate or `None` |
-| `exists` | Key presence check |
+| `exists` | Key/row presence check |
 | `list` | All stored aggregates |
-| `delete` | Remove by id |
+| `delete` | Idempotent removal |
 
-### Persistence (planned)
+### Persistence (Sprint 2)
 
-`infrastructure/persistence/` — reserved for ORM entity mappings, migration scripts, and connection management when SQLite/PostgreSQL adapters arrive (Sprint 2).
+`infrastructure/persistence/` — SQLAlchemy ORM model (`ProjectBrainRow`), engine/session factory, Alembic migrations under `persistence/migrations/`, and shared `run_migrations()` helper. Whole-aggregate JSON snapshot stored in `aggregate_data` (JSON on SQLite, JSONB on PostgreSQL).
 
-### Mappers (planned)
+### Mappers (Sprint 2)
 
-`infrastructure/mappers/` — reserved for translating between storage records and domain aggregates when persistent storage requires a different shape than the in-memory adapter.
+`infrastructure/mappers/project_brain_mapper.py` — translates between `ProjectBrain` aggregates and `ProjectBrainRow` storage records using snapshot version 1. Domain events are not persisted; aggregates reload with cleared event lists.
 
 ---
 
@@ -228,20 +236,21 @@ Adapters are **constructed once at startup**, resolved per request through depen
 
 Infrastructure **implements** ports; it does not define them.
 
-| Port (application) | Sprint 1.4 adapter | Future adapters |
-|--------------------|--------------------|-----------------|
-| `ProjectBrainRepository` | `InMemoryProjectBrainRepository` | `SqliteProjectBrainRepository`, `PostgresProjectBrainRepository` |
+| Port | Adapters (Sprint 2) |
+|------|---------------------|
+| `ProjectBrainRepository` | `InMemoryProjectBrainRepository`, `SqliteProjectBrainRepository`, `PostgresProjectBrainRepository` |
 
 Port interface (`Protocol`) lives in `domain/ports/project_brain_repository.py`. Adapter classes implement all protocol methods without explicit inheritance — structural subtyping via Python Protocol.
 
 Registration occurs exclusively in the composition root:
 
 ```
-container.register(ProjectBrainRepository, InMemoryProjectBrainRepository())
+repository = create_project_brain_repository()  # env-driven factory
+container.register(ProjectBrainRepository, repository)
 container.register(CreateProjectBrainUseCase, CreateProjectBrainUseCase(repository))
 ```
 
-Swapping adapters requires **one line change** in `configure_container()` — no use case or router modification.
+Swapping adapters requires **environment configuration** (`PE_REPOSITORY_ADAPTER`) — no use case or router modification.
 
 ---
 
@@ -249,8 +258,8 @@ Swapping adapters requires **one line change** in `configure_container()` — no
 
 | Extension | Mechanism |
 |-----------|-----------|
-| Persistent repository | New class in `repositories/` implementing `ProjectBrainRepository`; register in composition root |
-| Environment-driven adapter | Select adapter class based on config in `configure_container()` |
+| Persistent repository | Implemented — SQLite + PostgreSQL adapters (Sprint 2) |
+| Environment-driven adapter | Implemented — `create_project_brain_repository()` factory (Sprint 2) |
 | Document parser | New adapter in `infrastructure/parsers/` behind future port |
 | Event publisher | Implement `DomainEventPublisher` port (Sprint 3) |
 | Transaction wrapper | Decorator or unit-of-work around repository adapter (Sprint 2+) |
@@ -262,8 +271,8 @@ Swapping adapters requires **one line change** in `configure_container()` — no
 
 | Sprint | Infrastructure evolution |
 |--------|-------------------------|
-| **Current (1.4)** | InMemoryProjectBrainRepository only |
-| **2** | SQLite adapter (development); PostgreSQL adapter (production); migrations in `persistence/` |
+| **1.4** | InMemoryProjectBrainRepository only |
+| **2 (current)** | SQLite + PostgreSQL adapters; Alembic migrations; aggregate mapper; env-driven factory |
 | **3** | In-process event bus adapter; `DomainEventPublisher` implementation |
 | **4** | JWT validation adapter (presentation middleware may consume) |
 | **5** | OpenTelemetry exporter; structured logging sink |
