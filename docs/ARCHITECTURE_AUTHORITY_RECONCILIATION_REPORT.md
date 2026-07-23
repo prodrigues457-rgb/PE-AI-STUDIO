@@ -74,7 +74,7 @@ make docs-check
 
 | ID | Item | Status |
 |----|------|--------|
-| R-01 | IMPLEMENTATION_READINESS §12 false claims | **Open** — Readiness Final Reconciliation |
+| R-01 | IMPLEMENTATION_READINESS §12 false claims | **Resolved** — [Readiness Final Reconciliation](IMPLEMENTATION_READINESS_FINAL_REPORT.md) |
 | R-02 | ADR-0019 `platform/` → `studio/` rename | **Planned** — Implementação pending; docs keep `platform/` |
 | R-03 | ADR-0024 relocation table mentions contracts | **Immutable ADR** — clarified by ADR-0020/0026 |
 | R-04 | Shared Kernel standalone architecture doc | **Planned** |
