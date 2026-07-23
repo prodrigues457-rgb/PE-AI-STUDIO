@@ -49,6 +49,7 @@ ignore = []
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["ANN"]
 "tests/conftest.py" = ["E402"]
+"src/atlas/project_brain/infrastructure/persistence/migrations/env.py" = ["E402"]
 
 [tool.ruff.format]
 quote-style = "double"

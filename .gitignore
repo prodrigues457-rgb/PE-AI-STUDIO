@@ -29,3 +29,6 @@ build/
 
 # Local backups
 .pre-commit-config.yaml.bak
+
+# Sprint 2 persistence
+data/

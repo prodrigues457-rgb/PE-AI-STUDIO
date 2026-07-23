@@ -1,4 +1,4 @@
-.PHONY: help install install-dev lint format typecheck test import-lint ci pre-commit clean tree
+.PHONY: help install install-dev lint format typecheck test import-lint ci pre-commit clean tree docs-check migrate migrate-new
 
 help:
 	@echo "PE AI Studio — development commands"
@@ -10,6 +10,9 @@ help:
 	@echo "  make test          Run pytest"
 	@echo "  make import-lint   Run import-linter contracts"
 	@echo "  make ci            Run full CI suite locally"
+	@echo "  make docs-check   Run Documentation Gate (Phase 1)"
+	@echo "  make migrate      Apply Alembic migrations (Project Brain SQLite default)"
+	@echo "  make migrate-new  Create Alembic revision (MSG=description required)"
 	@echo "  make pre-commit    Install pre-commit hooks"
 	@echo "  make clean         Remove build and cache artifacts"
 	@echo "  make tree          Show src/ directory tree"
@@ -46,3 +49,16 @@ clean:
 
 tree:
 	find src -type d | sort
+
+docs-check:
+	python scripts/check_documentation.py
+
+ALEMBIC_DIR = src/atlas/project_brain/infrastructure/persistence
+ALEMBIC_CFG = $(ALEMBIC_DIR)/alembic.ini
+
+migrate:
+	cd $(ALEMBIC_DIR) && alembic -c alembic.ini upgrade head
+
+migrate-new:
+	@test -n "$(MSG)" || (echo "Usage: make migrate-new MSG='description'" && exit 1)
+	cd $(ALEMBIC_DIR) && alembic -c alembic.ini revision -m "$(MSG)"
