@@ -1,5 +1,7 @@
 # Migration Report — Remove `shared/utils/`
 
+> **Historical snapshot (2026-07-22):** Governance migration record. `shared/utils/` was never created. **Current status:** ADR-0024 accepted; Project Brain implemented through Sprint 1.4.
+
 **Date:** 2026-07-22  
 **ADR:** [ADR-0024](../adr/0024-remove-shared-utils.md)  
 **Status:** Complete

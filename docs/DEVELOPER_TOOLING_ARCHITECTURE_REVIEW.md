@@ -1,5 +1,7 @@
 # Developer Tooling Architecture Review
 
+> **Historical snapshot (2026-07-22):** Pre-Sprint 1 architecture audit. **Current status:** `make ci` passes with 142 tests; Project Brain implemented. See [DEVELOPMENT.md](../DEVELOPMENT.md) and [Sprint 1.4 Validation](SPRINT_1.4_VALIDATION.md).
+
 **Document type:** Architectural audit (no code changes)  
 **Project:** PE AI Studio  
 **Scope:** `scripts/`, architecture validation (`tests/architecture/` + gates), and development workflow (`DEVELOPMENT.md`, `config/`, bootstrap conventions)  
@@ -240,7 +242,7 @@ Application bounded contexts **do not import** architecture tests — correct.
 | `test_dependencies.py` | **MERGE** string checks + document that import-linter runs in same gate |
 | import-linter contracts | **KEEP** — expand in Sprint 1 (add `studio`, `bootstrap` rules) |
 | `check_architecture.py` contracts checklist | **UPDATE** — remove `shared/contracts/` per contracts audit |
-| Forbidden path: `src/shared/contracts/` | **ADD** to checklist (align with ADR-0025 recommendation) |
+| Forbidden path: `src/shared/contracts/` | **ADD** to checklist (align with ADR-0026) |
 
 ### Proposed `make architecture` flow
 

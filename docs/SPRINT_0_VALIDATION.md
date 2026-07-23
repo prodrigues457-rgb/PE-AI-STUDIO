@@ -1,8 +1,8 @@
 # Sprint 0 — Validation Report
 
 **Date:** 2026-07-22  
-**Status:** Complete — awaiting approval before Sprint 1  
-**Scope:** Engineering foundation only (no business logic)
+**Status:** Complete — Sprint 1.4 delivered  
+**Scope:** Engineering foundation (Sprint 0); Project Brain implemented in Sprints 1.1–1.4
 
 ---
 
@@ -35,18 +35,38 @@
 
 ---
 
-## 2. Explicitly NOT Implemented
+## 2. Sprint 1.4 Update
 
-- Project Brain domain logic
-- AI Gateway implementations
-- Rhino / Grasshopper adapters
-- Knowledge Graph / Vector DB
-- FastAPI endpoints
-- Business entities or use cases
+Sprint 0 objectives remain valid as the engineering foundation record. **Subsequent sprints delivered Project Brain business logic:**
+
+| Sprint | Deliverable | Status |
+|--------|-------------|--------|
+| 1.1–1.2 | Domain + application layers | Complete |
+| 1.3 | InMemoryProjectBrainRepository | Complete |
+| 1.4 | FastAPI Presentation Layer (REST API) | Complete |
+
+See [Sprint 1.4 Validation](SPRINT_1.4_VALIDATION.md) for current metrics (142 tests, 94 Project Brain modules).
 
 ---
 
-## 3. Repository Tree (summary)
+## 3. Explicitly NOT Implemented at Sprint 0 Close
+
+At Sprint 0 completion, the following were intentionally absent (since delivered in Sprint 1.4):
+
+- Project Brain domain logic — **now implemented**
+- FastAPI endpoints — **now implemented**
+- Business entities or use cases — **now implemented**
+
+Still not implemented:
+
+- AI Gateway implementations
+- Rhino / Grasshopper adapters
+- Knowledge Graph / Vector DB
+- Other bounded context business logic
+
+---
+
+## 4. Repository Tree (summary)
 
 - **129 directories** under `src/` (excluding `__pycache__`)
 - **109** `__init__.py` package files
@@ -120,7 +140,7 @@ Full tree: run `make tree`
 
 ---
 
-## 4. Files Created
+## 5. Files Created
 
 ### Configuration
 | File | Purpose |
@@ -148,7 +168,7 @@ Full tree: run `make tree`
 
 ---
 
-## 5. Configuration Summary
+## 6. Configuration Summary
 
 | Tool | Version / Mode | Config Location |
 |------|---------------|-----------------|
@@ -169,7 +189,7 @@ Layer-level domain/infra contracts deferred to Sprint 1 (requires import-linter 
 
 ---
 
-## 6. Development Commands
+## 7. Development Commands
 
 ```bash
 python3.12 -m venv .venv
@@ -186,7 +206,7 @@ make pre-commit
 
 ---
 
-## 7. Validation Report
+## 8. Validation Report
 
 ```
 make ci
@@ -201,16 +221,22 @@ make ci
 
 ---
 
-## 8. Known Issues / Sprint 1 Follow-ups
+## 9. Known Issues / Follow-ups
 
-1. **`platform` stdlib shadowing** — Python stdlib `platform` conflicts with `src/platform/`. Bootstrap in tests and import-linter script. Consider ADR for long-term resolution.
-2. **Layer-level import-linter** — Expand to domain/application/infrastructure rules per ADR-0001.
-3. **`atlas-engine/main.py`** — Legacy stub; retire in Sprint 1.
-4. **platform bounded context** — Excluded from strict import-linter layer contracts until stdlib conflict resolved.
+1. **`platform` stdlib shadowing** — Python stdlib `platform` conflicts with `src/platform/`. Bootstrap in tests and import-linter script remains in place.
+2. **Layer-level import-linter** — Bounded-context contracts active; layer-level contracts may expand in future sprints.
+3. **Port location** — `ProjectBrainRepository` lives in `domain/ports/` per [ADR-0027](../adr/0027-repository-port-placement.md). Reconciled 2026-07-22.
+4. **Other bounded contexts** — Scaffold only; business logic not started.
+
+**Resolved since Sprint 0:**
+
+- Project Brain domain and application — implemented (Sprint 1.1–1.2)
+- Infrastructure adapter — implemented (Sprint 1.3)
+- FastAPI Presentation Layer — implemented (Sprint 1.4)
 
 ---
 
-## 9. Approval
+## 10. Approval
 
-Sprint 0 is complete. **Do not begin Sprint 1 (Project Brain)** until explicit approval.
+Sprint 0 is complete. **Sprint 1.4 is complete** — Project Brain four-layer stack delivered. See [Sprint 1.4 Validation](SPRINT_1.4_VALIDATION.md). Sprint 2 (persistent repository) may proceed.
 

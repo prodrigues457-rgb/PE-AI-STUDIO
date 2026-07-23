@@ -1,0 +1,60 @@
+# Documentation Gate manifest — Phase 1
+# Consumed by scripts/check_documentation.py
+
+implementation_version_file: docs/IMPLEMENTATION_VERSION.md
+adr_index: adr/README.md
+adr_directory: adr
+
+tier1:
+  - docs/DOCUMENTATION_GOVERNANCE.md
+  - docs/GOVERNANCE.md
+  - docs/architecture/README.md
+  - docs/architecture/API_ARCHITECTURE.md
+  - docs/architecture/APPLICATION_ARCHITECTURE.md
+  - docs/architecture/DOMAIN_ARCHITECTURE.md
+  - docs/architecture/INFRASTRUCTURE_ARCHITECTURE.md
+  - docs/c4/README.md
+  - docs/c4/01-system-context.md
+  - docs/c4/02-containers.md
+  - docs/c4/03-components.md
+  - docs/c4/04-code-organization.md
+
+drift_watch:
+  - docs/IMPLEMENTATION_READINESS_REPORT.md
+
+required_metadata_fields:
+  - Version
+  - Status
+  - Architecture Version
+  - Implementation Version
+  - Related Sprint
+  - Related ADRs
+  - Owner
+  - Last Reviewed
+
+valid_statuses:
+  - Active
+  - Approved
+  - Historical
+  - Superseded
+  - Draft
+
+stale_implementation_patterns:
+  - pattern: "Sprint 0 correction complete"
+    message: "Claims Sprint 0 structural correction complete — studio/bootstrap/config not implemented"
+  - pattern: "src/platform/ removed"
+    message: "Claims src/platform/ removed — still present (ADR-0019 pending)"
+  - pattern: "\\[x\\].*make architecture"
+    message: "Checklist marks make architecture as done — target not in Makefile"
+  - pattern: "\\[x\\].*tests/architecture/"
+    message: "Checklist marks tests/architecture/ as done — directory absent"
+  - pattern: "CI includes make architecture"
+    message: "Claims CI runs make architecture — not in workflow"
+  - pattern: "└── contracts/"
+    message: "Folder tree lists shared/contracts/ — forbidden per ADR-0026"
+
+obsolete_sprint_patterns:
+  - pattern: "Sprint 0 complete.*studio"
+    message: "Obsolete sprint reference implying studio rename complete"
+  - pattern: "No `src/` directory exists"
+    message: "Obsolete claim that src/ does not exist"

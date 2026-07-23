@@ -1,5 +1,7 @@
 # Shared Contracts Architecture Review
 
+> **Historical snapshot (2026-07-22):** Pre-Sprint 1 architecture audit. `shared/contracts/` was never created in code. **Current status:** Project Brain is implemented through Sprint 1.4. See [Sprint 1.4 Validation](SPRINT_1.4_VALIDATION.md).
+
 **Document type:** Architectural audit (no code changes)  
 **Project:** PE AI Studio  
 **Scope:** Planned `src/shared/contracts/` package  
@@ -342,13 +344,13 @@ src/bootstrap/            # Logging implementation, DI, settings
 | [c4/04-code-organization.md](c4/04-code-organization.md) | §4.8: update Shared Kernel diagram |
 | [ARCHITECTURE_REPORT.md](ARCHITECTURE_REPORT.md) | §7.1: remove `contracts/*` row |
 | Sprint 0 correction plan | Remove all `shared/contracts/*` scaffold tasks |
-| [ADR-0020](../adr/0020-shared-kernel-layer-structure.md) | **To be written** — supersede draft that included `contracts/` |
+| [ADR-0020](../adr/0020-shared-kernel-layer-structure.md) | Accepted — supersedes draft that included `contracts/` |
 
 **New ADR recommended:**
 
 | ADR | Title | Decision |
 |-----|-------|----------|
-| ADR-0025 | No shared/contracts Layer | Ports owned by BC domain or module infrastructure; eliminate `shared/contracts/` |
+| ADR-0026 | No shared/contracts Layer | Ports owned by BC domain or module infrastructure; eliminate `shared/contracts/` |
 
 **Sprint 0 correction checklist update:**
 
@@ -378,7 +380,7 @@ Existing CI (`make ci`) unchanged — no code impact from this review.
 | Architectural audit complete | **Yes** |
 | Code changes required | **No** (prevent creation instead) |
 | Documentation updates recommended | **Yes** (see Migration plan) |
-| ADR-0025 recommended | **Yes** |
+| ADR-0026 recommended | **Yes** |
 | **CTO approval to remove `shared/contracts/` from architecture** | **PENDING** |
 | **Proceed to Sprint 0 correction without `contracts/`** | **Blocked until approved** |
 | **Proceed to Sprint 1** | **Blocked until Sprint 0 + this decision approved** |

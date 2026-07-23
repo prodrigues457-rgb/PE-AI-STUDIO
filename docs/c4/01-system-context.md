@@ -1,5 +1,18 @@
 # C4 Level 1 — System Context
 
+## Document Metadata
+
+| Field | Value |
+|-------|-------|
+| **Version** | 1.0 |
+| **Status** | Active |
+| **Architecture Version** | 1.0 |
+| **Implementation Version** | Sprint 1.4 |
+| **Related Sprint** | 1.4 |
+| **Related ADRs** | ADR-0012, ADR-0014 |
+| **Owner** | Architecture team |
+| **Last Reviewed** | 2026-07-22 |
+
 **Parent:** [C4 Index](README.md)  
 **Next level:** [Level 2 — Containers](02-containers.md)
 

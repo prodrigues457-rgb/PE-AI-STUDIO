@@ -33,7 +33,15 @@ ADRs document significant architectural decisions: their context, the decision m
 | [ADR-0016](0016-mandatory-workflow-pipeline.md) | Mandatory Workflow Pipeline with Gatekeeper | Accepted | 16 |
 | [ADR-0017](0017-immutable-decisions-traceability.md) | Immutable Decisions and Append-Only Traceability | Accepted | 28 |
 | [ADR-0018](0018-geometry-references-not-domain-geometry.md) | Geometry References Instead of Domain Geometry | Accepted | 8, 23 |
+| [ADR-0019](0019-platform-services-rename.md) | Platform Services Container Rename | Accepted | 20 |
+| [ADR-0020](0020-shared-kernel-layer-structure.md) | Shared Kernel Layer Structure | Accepted | 20 |
+| [ADR-0021](0021-nexus-execution-layout.md) | NEXUS Execution Engine Layout | Accepted | 23–26 |
+| [ADR-0022](0022-bootstrap-composition-root.md) | Bootstrap Composition Root and Environment Config | Accepted | 19, 20 |
+| [ADR-0023](0023-developer-tooling-architecture-tests.md) | Developer Tooling and Architecture Test Suite | Accepted | 21 |
 | [ADR-0024](0024-remove-shared-utils.md) | Remove shared/utils Package | Accepted | 20 |
+| [ADR-0025](0025-presentation-layer.md) | Presentation Layer Architecture | Accepted | 19, 21 |
+| [ADR-0026](0026-no-shared-contracts-layer.md) | No shared/contracts Layer | Accepted | 20, 21 |
+| [ADR-0027](0027-repository-port-placement.md) | Repository Port Placement in Domain Layer | Accepted | 19, 21 |
 
 ## ADR Format
 
@@ -50,3 +58,6 @@ Each ADR follows this structure:
 | Version | Date | Changes |
 |---------|------|---------|
 | 1.0 | 2026-07-22 | Initial ADR set derived from Software Architecture Bible v1.0 |
+| 1.1 | 2026-07-22 | Added ADR-0025 Presentation Layer Architecture |
+| 1.2 | 2026-07-22 | ADR registry cleanup v2.0: ADR-0019–0023, ADR-0026 |
+| 1.3 | 2026-07-22 | Added ADR-0027 Repository Port Placement |
