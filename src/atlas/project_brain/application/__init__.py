@@ -10,7 +10,6 @@ from atlas.project_brain.application.commands import (
     ScheduleMeetingCommand,
 )
 from atlas.project_brain.application.dto import ProjectBrainDTO
-from atlas.project_brain.application.ports import ProjectBrainRepository
 from atlas.project_brain.application.use_cases import (
     AddConstraintUseCase,
     AdvanceWorkflowStageUseCase,
@@ -20,6 +19,7 @@ from atlas.project_brain.application.use_cases import (
     RegisterDocumentUseCase,
     ScheduleMeetingUseCase,
 )
+from atlas.project_brain.domain.ports import ProjectBrainRepository
 
 __all__ = [
     "AddConstraintCommand",

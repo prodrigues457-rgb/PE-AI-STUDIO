@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from atlas.project_brain.application.commands.record_decision import RecordDecisionCommand
 from atlas.project_brain.application.dto.decision_dto import DecisionDTO
-from atlas.project_brain.application.ports.project_brain_repository import ProjectBrainRepository
 from atlas.project_brain.application.services.event_collector import EventCollector
 from atlas.project_brain.application.services.project_brain_mapper import ProjectBrainMapper
 from atlas.project_brain.application.use_cases._loader import load_project_brain
+from atlas.project_brain.domain.ports.project_brain_repository import ProjectBrainRepository
 
 
 class RecordDecisionUseCase:

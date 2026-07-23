@@ -36,6 +36,9 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-ra -q"
 filterwarnings = ["error"]
+markers = [
+    "postgres: requires PostgreSQL DATABASE_URL",
+]
 
 [tool.ruff]
 target-version = "py312"

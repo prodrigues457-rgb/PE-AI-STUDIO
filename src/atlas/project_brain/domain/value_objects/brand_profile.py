@@ -52,8 +52,6 @@ class BrandProfile:
             typography=typography if typography is not None else self.typography,
             tone_of_voice=tone_of_voice if tone_of_voice is not None else self.tone_of_voice,
             spatial_guidelines=(
-                spatial_guidelines
-                if spatial_guidelines is not None
-                else self.spatial_guidelines
+                spatial_guidelines if spatial_guidelines is not None else self.spatial_guidelines
             ),
         )

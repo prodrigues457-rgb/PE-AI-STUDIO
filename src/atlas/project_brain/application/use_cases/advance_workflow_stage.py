@@ -6,10 +6,10 @@ from atlas.project_brain.application.commands.advance_workflow_stage import (
     AdvanceWorkflowStageCommand,
 )
 from atlas.project_brain.application.dto.workflow_dto import WorkflowDTO
-from atlas.project_brain.application.ports.project_brain_repository import ProjectBrainRepository
 from atlas.project_brain.application.services.event_collector import EventCollector
 from atlas.project_brain.application.services.project_brain_mapper import ProjectBrainMapper
 from atlas.project_brain.application.use_cases._loader import load_project_brain
+from atlas.project_brain.domain.ports.project_brain_repository import ProjectBrainRepository
 
 
 class AdvanceWorkflowStageUseCase:

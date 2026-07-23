@@ -417,9 +417,7 @@ def _serialize_task(task: Task) -> dict[str, object]:
             _id_value(task.linked_decision_id) if task.linked_decision_id is not None else None
         ),
         "linked_constraint_id": (
-            _id_value(task.linked_constraint_id)
-            if task.linked_constraint_id is not None
-            else None
+            _id_value(task.linked_constraint_id) if task.linked_constraint_id is not None else None
         ),
         "blocked_by": [_id_value(task_id) for task_id in task.blocked_by],
     }

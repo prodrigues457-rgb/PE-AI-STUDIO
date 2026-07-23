@@ -11,6 +11,7 @@ _SRC = Path(__file__).resolve().parents[1] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
+
 # SQLAlchemy requires the stdlib `platform` module during import. Preload it, then
 # restore the PE AI Studio `src/platform/` package for application imports.
 def _bootstrap_sqlalchemy_compat() -> None:

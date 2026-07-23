@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from atlas.project_brain.application.ports.project_brain_repository import ProjectBrainRepository
 from atlas.project_brain.domain.entities.project_brain import ProjectBrain
+from atlas.project_brain.domain.ports.project_brain_repository import ProjectBrainRepository
 from shared.domain.errors import InvariantViolationError
 from shared.domain.types import ProjectId
 

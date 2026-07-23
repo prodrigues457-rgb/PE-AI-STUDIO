@@ -486,8 +486,7 @@ class ProjectBrain(AggregateRoot[ProjectId]):
         elif target_stage is WorkflowStage.PARAMETRIC_STRATEGY:
             if not self._decisions:
                 return (
-                    "An approved architectural plan decision is required "
-                    "before Parametric Strategy"
+                    "An approved architectural plan decision is required before Parametric Strategy"
                 )
         elif target_stage is WorkflowStage.GEOMETRY:
             if not self._decisions:

@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from atlas.project_brain.application.commands.create_project_brain import CreateProjectBrainCommand
 from atlas.project_brain.application.dto.project_brain_dto import ProjectBrainDTO
-from atlas.project_brain.application.ports.project_brain_repository import ProjectBrainRepository
 from atlas.project_brain.application.services.event_collector import EventCollector
 from atlas.project_brain.application.services.project_brain_mapper import ProjectBrainMapper
 from atlas.project_brain.domain.entities.project_brain import ProjectBrain
+from atlas.project_brain.domain.ports.project_brain_repository import ProjectBrainRepository
 from atlas.project_brain.domain.value_objects.client_reference import ClientReference
 
 

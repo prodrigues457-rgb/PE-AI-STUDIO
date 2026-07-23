@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+import pytest
+
 from atlas.project_brain.domain.entities.project_brain import ProjectBrain
 from atlas.project_brain.domain.value_objects.brand_profile import BrandProfile
 from atlas.project_brain.domain.value_objects.client_reference import ClientReference
@@ -218,3 +220,36 @@ def test_mapper_handles_empty_collections_and_no_brand_profile() -> None:
     assert restored.tasks == ()
     assert restored.meetings == ()
     assert restored.geometry_references == ()
+
+
+def test_mapper_rejects_unsupported_snapshot_version() -> None:
+    from datetime import UTC, datetime
+
+    from atlas.project_brain.infrastructure.persistence.models import ProjectBrainRow
+
+    row = ProjectBrainRow(
+        id="project-1",
+        created_at=datetime(2026, 7, 22, tzinfo=UTC),
+        updated_at=datetime(2026, 7, 22, tzinfo=UTC),
+        snapshot_version=99,
+        aggregate_data={"project_id": "project-1"},
+    )
+
+    with pytest.raises(ValueError, match="Unsupported snapshot version"):
+        ProjectBrainMapper.to_aggregate(row)
+
+
+def test_mapper_rejects_non_dict_snapshot_fragment() -> None:
+    with pytest.raises(TypeError, match="Expected dict"):
+        ProjectBrainMapper.deserialize_aggregate({"project_id": "x", "identity": "bad"})
+
+
+def test_mapper_deserializes_naive_datetime_as_utc() -> None:
+    original = _minimal_project()
+    payload = ProjectBrainMapper.serialize_aggregate(original)
+    payload["created_at"] = "2026-07-22T12:00:00"
+
+    restored = ProjectBrainMapper.deserialize_aggregate(payload)
+
+    assert restored.created_at.tzinfo is not None
+    assert restored.created_at.hour == 12
