@@ -6,17 +6,36 @@ import sys
 from collections.abc import Generator
 from pathlib import Path
 
-# Prepend src/ before stdlib so `platform` resolves to PE AI Studio package.
+# Prepend src/ before stdlib so bounded-context packages resolve from src/.
 _SRC = Path(__file__).resolve().parents[1] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-# Python stdlib exposes a top-level `platform` module that shadows src/platform/.
-_platform = sys.modules.get("platform")
-if _platform is not None:
-    module_file = getattr(_platform, "__file__", None)
-    if module_file is not None and "src/platform" not in module_file.replace("\\", "/"):
+# SQLAlchemy requires the stdlib `platform` module during import. Preload it, then
+# restore the PE AI Studio `src/platform/` package for application imports.
+def _bootstrap_sqlalchemy_compat() -> None:
+    import importlib
+
+    src = str(_SRC)
+    removed = src in sys.path
+    if removed:
+        sys.path.remove(src)
+    if "platform" in sys.modules:
         del sys.modules["platform"]
+    import platform as stdlib_platform  # noqa: F401, PLC0415
+
+    import sqlalchemy  # noqa: F401, PLC0415
+
+    if removed:
+        sys.path.insert(0, src)
+    del sys.modules["platform"]
+    pe_platform = importlib.import_module("platform")
+    sys.modules["platform"] = pe_platform
+    # SQLAlchemy retains its stdlib reference; tests use the PE platform package.
+    _ = stdlib_platform, sqlalchemy
+
+
+_bootstrap_sqlalchemy_compat()
 
 import pytest
 
