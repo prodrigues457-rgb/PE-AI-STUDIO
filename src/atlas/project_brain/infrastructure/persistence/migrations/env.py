@@ -29,13 +29,16 @@ DEFAULT_SQLITE_PATH = REPO_ROOT / "data" / "project_brain.db"
 
 
 def get_database_url() -> str:
-    """Resolve migration URL from env or default SQLite dev path."""
+    """Resolve migration URL from env, Alembic config, or default SQLite dev path."""
     env_url = os.environ.get("DATABASE_URL")
     if env_url:
         return env_url
     sqlite_path = os.environ.get("SQLITE_DATABASE_PATH")
     if sqlite_path:
         return sqlite_database_url(sqlite_path)
+    configured = config.get_main_option("sqlalchemy.url")
+    if configured and not configured.startswith("driver://"):
+        return configured
     return sqlite_database_url(DEFAULT_SQLITE_PATH)
 
 
