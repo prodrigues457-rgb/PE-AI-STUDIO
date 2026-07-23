@@ -10,7 +10,12 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "Proprietary" }
 authors = [{ name = "PE AI Studio Engineering" }]
-dependencies = []
+dependencies = [
+    "fastapi>=0.115",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.1",
+]
 
 [project.optional-dependencies]
 dev = [
@@ -20,6 +25,7 @@ dev = [
     "mypy>=1.11",
     "pre-commit>=3.8",
     "import-linter>=2.0",
+    "httpx2>=0.1",
 ]
 
 [tool.setuptools.packages.find]
