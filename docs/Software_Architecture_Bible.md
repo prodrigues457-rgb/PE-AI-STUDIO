@@ -1036,7 +1036,7 @@ All dependencies are injected. No service locators, no global singletons, no har
 
 ### 20.1 Repository Structure
 
-The following folder organization reflects Architecture v1.0. It is a specification — not yet implemented.
+The following folder organization reflects Architecture v1.0. **Project Brain (`src/atlas/project_brain/`) is implemented through Sprint 1.4** with all four Clean Architecture layers. All other bounded contexts retain scaffold-only packages. See [Sprint 1.4 Validation](SPRINT_1.4_VALIDATION.md) and [C4 Level 4](c4/04-code-organization.md).
 
 ```
 PE-AI-Studio/
@@ -1055,8 +1055,7 @@ PE-AI-Studio/
 │   │   │   ├── errors/
 │   │   │   └── types/
 │   │   ├── application/
-│   │   ├── infrastructure/
-│   │   └── contracts/
+│   │   └── infrastructure/
 │   ├── platform/
 │   │   ├── studio_brain/
 │   │   ├── workflow/
@@ -1096,6 +1095,8 @@ PE-AI-Studio/
 └── README.md
 ```
 
+Shared kernel per [ADR-0020](../adr/0020-shared-kernel-layer-structure.md): `domain/`, `application/`, `infrastructure/` only. **`shared/contracts/` is forbidden** ([ADR-0026](../adr/0026-no-shared-contracts-layer.md)). Legacy transitional paths (`shared/di/`, `shared/typing/`) exist in the repository pending bootstrap migration ([ADR-0022](../adr/0022-bootstrap-composition-root.md)). Repository ports belong in `{module}/domain/ports/` ([ADR-0027](../adr/0027-repository-port-placement.md)).
+
 ### 20.2 Module-to-Context Mapping
 
 | Folder | Bounded Context / Engine |
@@ -1123,18 +1124,22 @@ Every module under `src/` follows:
 ```
 module_name/
 ├── domain/
+│   └── ports/        # Repository and outbound port interfaces (ADR-0027)
 ├── application/
 ├── infrastructure/
-└── api/          (where applicable)
+└── api/              (where applicable)
 ```
+
+Infrastructure implements ports defined in `domain/ports/`. Application imports ports from domain; it does not define them.
 
 ### 20.4 Forbidden Generic Packages
 
 The shared kernel and the repository must **not** include generic catch-all packages:
 
 - `shared/utils/`, `shared/common/`, `shared/helpers/`, `shared/misc/`
+- **`shared/contracts/`** and all subpackages ([ADR-0026](../adr/0026-no-shared-contracts-layer.md))
 
-Reusable code belongs in an explicit layer (`domain/`, `application/`, `infrastructure/`, `contracts/`) or in a bounded context. See [ADR-0024](../adr/0024-remove-shared-utils.md).
+Port interfaces belong in `{module}/domain/ports/`, not the shared kernel ([ADR-0027](../adr/0027-repository-port-placement.md)). Reusable code belongs in an explicit layer (`domain/`, `application/`, `infrastructure/`) or in a bounded context. See [ADR-0024](../adr/0024-remove-shared-utils.md), [ADR-0020](../adr/0020-shared-kernel-layer-structure.md).
 
 ---
 
@@ -1593,6 +1598,15 @@ How does this align with or deviate from the Architecture Bible?
 | [ADR-0016](../adr/0016-mandatory-workflow-pipeline.md) | Mandatory Workflow Pipeline with Gatekeeper | Accepted |
 | [ADR-0017](../adr/0017-immutable-decisions-traceability.md) | Immutable Decisions and Append-Only Traceability | Accepted |
 | [ADR-0018](../adr/0018-geometry-references-not-domain-geometry.md) | Geometry References Instead of Domain Geometry | Accepted |
+| [ADR-0019](../adr/0019-platform-services-rename.md) | Platform Services Container Rename | Accepted |
+| [ADR-0020](../adr/0020-shared-kernel-layer-structure.md) | Shared Kernel Layer Structure | Accepted |
+| [ADR-0021](../adr/0021-nexus-execution-layout.md) | NEXUS Execution Engine Layout | Accepted |
+| [ADR-0022](../adr/0022-bootstrap-composition-root.md) | Bootstrap Composition Root and Environment Config | Accepted |
+| [ADR-0023](../adr/0023-developer-tooling-architecture-tests.md) | Developer Tooling and Architecture Test Suite | Accepted |
+| [ADR-0024](../adr/0024-remove-shared-utils.md) | Remove shared/utils Package | Accepted |
+| [ADR-0025](../adr/0025-presentation-layer.md) | Presentation Layer Architecture | Accepted |
+| [ADR-0026](../adr/0026-no-shared-contracts-layer.md) | No shared/contracts Layer | Accepted |
+| [ADR-0027](../adr/0027-repository-port-placement.md) | Repository Port Placement in Domain Layer | Accepted |
 
 ### 29.5 Rules
 
@@ -1680,6 +1694,7 @@ PE AI Studio Architecture v1.0 is successful when:
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.0 | 2026-07-22 | PE AI Studio Engineering | Initial Software Architecture Bible. Incorporates frozen Architecture v1.0 and all CTO mandatory decisions. Introduces Studio Brain as firm-level aggregate. |
+| 1.0.1 | 2026-07-22 | Architecture team | Ch. 20 authority reconciliation — remove `shared/contracts/`; add `domain/ports/`; align with ADR-0020, ADR-0026, ADR-0027 |
 
 ---
 

@@ -1,5 +1,18 @@
 # C4 Level 4 — Code Organization
 
+## Document Metadata
+
+| Field | Value |
+|-------|-------|
+| **Version** | 1.2 |
+| **Status** | Active |
+| **Architecture Version** | 1.0 |
+| **Implementation Version** | Sprint 1.4 |
+| **Related Sprint** | 1.4 |
+| **Related ADRs** | ADR-0001, ADR-0012, ADR-0014, ADR-0020, ADR-0024, ADR-0026, ADR-0027 |
+| **Owner** | Architecture team |
+| **Last Reviewed** | 2026-07-22 |
+
 **Parent:** [C4 Index](README.md)  
 **Previous:** [Level 3 — Components](03-components.md)
 
@@ -11,7 +24,7 @@ Level 4 describes how components map to **code organization** — folders, modul
 
 This diagram answers: *How is the codebase structured, and what are the dependency boundaries?*
 
-**Note:** This level describes planned organization per Architecture v1.0. No code has been implemented yet.
+**Note:** This level describes organization per Architecture v1.0. **As of Sprint 1.4 (2026-07-22), the Project Brain bounded context is fully implemented** across all four Clean Architecture layers (domain, application, infrastructure, API). All other bounded contexts remain scaffold-only packages. See [Sprint 1.4 Validation](../SPRINT_1.4_VALIDATION.md) and [API Architecture](../architecture/API_ARCHITECTURE.md).
 
 ---
 
@@ -21,6 +34,7 @@ This diagram answers: *How is the codebase structured, and what are the dependen
 PE-AI-Studio/
 ├── docs/                              # Architecture documentation
 │   ├── Software_Architecture_Bible.md
+│   ├── architecture/                  # Layer architecture docs (API, etc.)
 │   ├── c4/                            # This C4 model
 │   └── 04_PRD/                        # Product requirements
 ├── adr/                               # Architecture Decision Records
@@ -65,21 +79,28 @@ PE-AI-Studio/
 
 ```
 src/atlas/
-├── project_brain/                 # Component: Project Brain
+├── project_brain/                 # Component: Project Brain — IMPLEMENTED (Sprint 1.4)
 │   ├── domain/
 │   │   ├── entities/              # ProjectBrain, Document, Decision, Task, Meeting, Constraint
 │   │   ├── value_objects/         # BrandProfile, GeometryReference, WorkflowState, SourceReference
-│   │   ├── events/                # ProjectBrainCreated, DocumentIngested, DecisionRecorded
-│   │   ├── ports/                 # ProjectBrainRepository
-│   │   └── services/              # ConstraintValidator
+│   │   ├── events/                # ProjectBrainCreated, DocumentRegistered, DecisionRecorded, …
+│   │   ├── services/              # AuthorshipGuard, WorkflowGatekeeper, ConstraintValidator
+│   │   └── ports/                 # ProjectBrainRepository (port interface)
 │   ├── application/
-│   │   └── use_cases/             # CreateProjectBrain, IngestDocument, RecordDecision, GetProjectBrain
+│   │   ├── commands/              # CreateProjectBrain, RecordDecision, RegisterDocument, …
+│   │   ├── queries/               # GetProjectBrainByIdQuery
+│   │   ├── dto/                   # ProjectBrainDto and facet DTOs
+│   │   ├── services/              # EventCollector, ProjectBrainMapper
+│   │   └── use_cases/             # 8 use cases (create, get, register document, …)
 │   ├── infrastructure/
-│   │   ├── repositories/          # SqliteProjectBrainRepository
-│   │   └── parsers/               # PdfParser, PlainTextParser, DwgParser
+│   │   └── repositories/          # InMemoryProjectBrainRepository (Sprint 1.4)
 │   └── api/
-│       ├── routers/               # project_brain_router
-│       └── dtos/                  # ProjectBrainResponse, CreateProjectRequest
+│       ├── app.py                 # FastAPI application factory
+│       ├── dependencies.py        # Composition root
+│       ├── routers/               # health, v1, project_brains
+│       ├── models/                # Request/response schemas
+│       ├── mappers/               # DTO → response model
+│       └── errors/                # Centralized exception handlers
 │
 ├── knowledge_model/               # Component: Knowledge Model
 │   ├── domain/
@@ -271,23 +292,23 @@ src/ai_gateway/
 ```
 src/shared/
 ├── domain/
-│   ├── events/                    # DomainEvent base, publisher/subscriber ABCs
+│   ├── events/                    # DomainEvent base
 │   ├── errors/                    # Shared domain errors
 │   └── types/                     # Branded IDs (ProjectId, DecisionId, …)
-├── application/                   # Shared application abstractions
-├── infrastructure/                # Shared infra implementations
-└── contracts/                     # Port/protocol interfaces
-    ├── ai/
-    ├── geometry/
-    ├── storage/
-    ├── events/
-    ├── logging/
-    └── repositories/
+├── application/                   # Shared application abstractions (when needed)
+└── infrastructure/                # Shared infra (e.g. logging)
 ```
 
-**Not permitted:** `shared/utils/`, `common/`, `helpers/`, `misc/` — see [ADR-0024](../adr/0024-remove-shared-utils.md).
+| Rule | ADR |
+|------|-----|
+| No `shared/contracts/` | [ADR-0026](../../adr/0026-no-shared-contracts-layer.md) |
+| No `shared/utils/`, catch-alls | [ADR-0024](../../adr/0024-remove-shared-utils.md) |
+| Ports in BC `domain/ports/` | [ADR-0027](../../adr/0027-repository-port-placement.md) |
+| Legacy `shared/di/`, `shared/typing/` | Transitional — [ADR-0020](../../adr/0020-shared-kernel-layer-structure.md), [ADR-0022](../../adr/0022-bootstrap-composition-root.md) |
 
-Legacy note: `shared/typing/` is superseded by `shared/domain/types/` and `shared/contracts/*`.
+**Not permitted:** `shared/utils/`, `shared/common/`, `shared/helpers/`, `shared/misc/`, **`shared/contracts/`** and all subpackages.
+
+Legacy note: `shared/typing/` is superseded by `shared/domain/types/`; `shared/di/` planned migration to `bootstrap/` per [ADR-0022](../../adr/0022-bootstrap-composition-root.md).
 
 ---
 
@@ -400,20 +421,16 @@ flowchart TB
 tests/
 ├── unit/
 │   ├── atlas/
-│   │   ├── project_brain/         # Domain + application tests (no I/O)
-│   │   ├── knowledge_model/       # In-memory KnowledgeStore tests
-│   │   ├── intent_engine/
-│   │   └── design_language/
-│   ├── platform/
-│   │   ├── workflow/              # WorkflowGatekeeper guard tests
-│   │   └── human_actors/          # AuthorshipGuard tests
-│   └── design_critic/
+│   │   └── project_brain/         # Domain, application, and API unit tests (implemented)
+│   ├── shared/
+│   └── test_import_linter_contracts.py
 ├── integration/
-│   ├── atlas/                     # Repository + parser tests
-│   ├── api/                       # FastAPI endpoint tests
-│   └── ai_gateway/                # Prompt rendering tests (mocked LLM)
+│   └── atlas/
+│       └── project_brain/         # FastAPI end-to-end API tests (implemented)
 └── conftest.py                    # Shared fixtures
 ```
+
+**Current test status (Sprint 1.4):** 142 tests passing via `make ci` — domain invariants, application use cases, API unit tests, and API integration tests.
 
 **Test principles:**
 - Domain tests use in-memory ports — no database, no network, no Rhino
@@ -425,11 +442,11 @@ tests/
 
 ## 9. Entry Points
 
-| Entry Point | Location | Purpose |
-|-------------|----------|---------|
-| **API Server** | `src/main.py` or `src/atlas/project_brain/api/app.py` | FastAPI application startup, DI wiring |
-| **CLI** | `src/cli.py` | Development commands, migrations |
-| **Event Bus** | Wired in DI composition root | Subscribes all event handlers at startup |
+| Entry Point | Location | Purpose | Status |
+|-------------|----------|---------|--------|
+| **API Server** | `src/atlas/project_brain/api/app.py` | FastAPI application factory, DI wiring, OpenAPI | **Implemented** (Sprint 1.4) |
+| **CLI** | `src/cli.py` | Development commands, migrations | Planned |
+| **Event Bus** | Wired in DI composition root | Subscribes all event handlers at startup | Planned (Sprint 3) |
 
 ---
 
@@ -464,17 +481,17 @@ tests/
 
 ## 12. Evolution Path
 
-| Phase | Code Organization Change |
-|-------|--------------------------|
-| Phase 0 | Create folder scaffold, shared kernel, import-linter config |
-| Phase 1 | `atlas/project_brain/domain/` — full aggregate, unit tests |
-| Phase 2 | `atlas/knowledge_model/` — ports + in-memory + graph/vector infra |
-| Phase 3–6 | Remaining ATLAS components + platform/workflow + platform/human_actors |
-| Phase 8+ | `platform/studio_brain/`, `platform/knowledge_repository/`, `platform/genome/` |
-| Phase 10+ | `design_critic/` |
-| Phase 11–12 | `orion/`, `nexus/infrastructure/adapters/rhino/` |
-| Phase 13+ | `lumen/` |
-| Future | Split containers into separate processes; Event Bus → message queue |
+| Phase | Code Organization Change | Status |
+|-------|--------------------------|--------|
+| Phase 0 | Create folder scaffold, shared kernel, import-linter config | **Complete** (Sprint 0) |
+| Phase 1 | `atlas/project_brain/` — full four-layer stack, unit + integration tests | **Complete** (Sprint 1.4) |
+| Phase 2 | `atlas/knowledge_model/` — ports + in-memory + graph/vector infra | Planned |
+| Phase 3–6 | Remaining ATLAS components + platform/workflow + platform/human_actors | Planned |
+| Phase 8+ | `platform/studio_brain/`, `platform/knowledge_repository/`, `platform/genome/` | Planned |
+| Phase 10+ | `design_critic/` | Planned |
+| Phase 11–12 | `orion/`, `nexus/infrastructure/adapters/rhino/` | Planned |
+| Phase 13+ | `lumen/` | Planned |
+| Future | Split containers into separate processes; Event Bus → message queue | Planned |
 
 Each phase adds modules without restructuring existing ones — Open/Closed Principle at the repository level.
 

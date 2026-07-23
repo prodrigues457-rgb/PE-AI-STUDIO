@@ -1,9 +1,9 @@
 # PE AI Studio — Architecture Documentation Report
 
-**Version:** 1.0  
+**Version:** 1.2  
 **Date:** 2026-07-22  
 **Architecture Baseline:** Frozen v1.0 (CTO-approved)  
-**Status:** Documentation complete — no production code or `src/` scaffold implemented  
+**Status:** Architecture v1.0 specification complete; **Project Brain implemented through Sprint 1.4**; shared kernel reconciled with ADR-0020/0026/0027 (2026-07-22)
 
 ---
 
@@ -18,7 +18,7 @@ PE AI Studio is defined as an **Architectural Intelligence Platform** — not a 
 - **Knowledge before geometry** enforced by Workflow Gatekeeper
 - **Human authorship preserved** on all decisions
 
-This report inventories every architectural decision, document, ADR, PRD, planned folder, and planned module. **No application source code has been written.** The only pre-existing code artifact is `atlas-engine/main.py` (stub, to be retired).
+This report inventories every architectural decision, document, ADR, PRD, folder, and module. **As of Sprint 1.4, the Project Brain bounded context is fully implemented** (94 Python modules, 142 tests, four Clean Architecture layers including FastAPI Presentation Layer). All other bounded contexts remain scaffold-only packages. See [Sprint 1.4 Validation](SPRINT_1.4_VALIDATION.md).
 
 ---
 
@@ -137,7 +137,7 @@ All architecture, ADRs, PRDs, and future implementation must comply with these f
 | `docs/` | Core vision, constitution, bible | 6 files (+ bible) |
 | `docs/04_PRD/` | Product Requirement Documents | 10 files |
 | `docs/c4/` | C4 Model (Levels 1–4) | 5 files |
-| `adr/` | Architecture Decision Records | 19 files |
+| `adr/` | Architecture Decision Records | 27 + index |
 
 ### 6.2 Pre-Existing (Unchanged)
 
@@ -147,9 +147,9 @@ All architecture, ADRs, PRDs, and future implementation must comply with these f
 | `atlas-engine/main.py` | Stub — planned for retirement |
 | `README.md`, `LICENSE`, `.gitignore` | Project root files |
 
-### 6.3 Planned Application Folders (Not Created — Documented Only)
+### 6.3 Application Source (`src/` — Sprint 1.4)
 
-Per Architecture Bible Ch. 20 and C4 Level 4. **No `src/` directory exists yet.**
+Per Architecture Bible Ch. 20 and C4 Level 4. **`src/` exists** with Project Brain fully implemented; other bounded contexts are scaffold-only. See [Sprint 1.4 Validation](SPRINT_1.4_VALIDATION.md).
 
 ```
 src/
@@ -196,22 +196,25 @@ tests/
 
 ---
 
-## 7. Planned Modules
+## 7. Module Inventory
 
-Each module follows: `domain/` → `application/` → `infrastructure/` → `api/`
+Each module follows: `domain/` (including `domain/ports/`) → `application/` → `infrastructure/` → `api/`. Shared kernel structure governed by [ADR-0020](../adr/0020-shared-kernel-layer-structure.md) and [ADR-0026](../adr/0026-no-shared-contracts-layer.md). Repository ports are BC-owned per [ADR-0027](../adr/0027-repository-port-placement.md).
 
 ### 7.1 Shared Kernel (`src/shared/`)
 
 | Module | Responsibility |
 |--------|---------------|
-| `domain/events/` | DomainEvent base, publisher/subscriber ABCs |
+| `domain/events/` | DomainEvent base |
 | `domain/errors/` | Shared domain error types |
 | `domain/types/` | Branded IDs (ProjectId, DecisionId, DocumentId, GeometryId, ActorId) |
-| `application/` | Shared application abstractions |
-| `infrastructure/` | Shared infrastructure implementations |
-| `contracts/*` | Port/protocol interfaces by concern (ai, geometry, storage, events, logging, repositories) |
+| `application/` | Shared application abstractions (when needed) |
+| `infrastructure/` | Shared infrastructure (logging) |
+| `di/` | **Legacy** — DI container; migrates to bootstrap ([ADR-0022](../adr/0022-bootstrap-composition-root.md)) |
+| `typing/` | **Legacy** — superseded by `domain/types/` ([ADR-0020](../adr/0020-shared-kernel-layer-structure.md)) |
 
-**Forbidden:** `shared/utils/` and generic packages (`common`, `helpers`, `misc`) — [ADR-0024](../adr/0024-remove-shared-utils.md).
+**Forbidden:** `shared/utils/`, `shared/common/`, `shared/helpers/`, `shared/misc/`, **`shared/contracts/`** and all subpackages — [ADR-0024](../adr/0024-remove-shared-utils.md), [ADR-0026](../adr/0026-no-shared-contracts-layer.md).
+
+**Port placement:** all bounded-context repository ports in `{module}/domain/ports/` — [ADR-0027](../adr/0027-repository-port-placement.md).
 
 ### 7.2 ATLAS Engine (`src/atlas/`)
 
@@ -272,7 +275,7 @@ Each module follows: `domain/` → `application/` → `infrastructure/` → `api
 ## 8. Architecture Decision Records (ADRs)
 
 **Index:** [adr/README.md](../adr/README.md)  
-**Status:** All 18 ADRs accepted
+**Status:** All 27 ADRs accepted (0001–0027)
 
 | ADR | Title | Key Decision |
 |-----|-------|-------------|
@@ -442,19 +445,36 @@ Enforced by WorkflowGatekeeper (ADR-0016, PRD-007). Constitution rule 1: **never
 
 ---
 
-## 15. What Has NOT Been Created
+## 15. Implementation Status (Sprint 1.4)
 
-Explicitly absent per architecture freeze:
+### Implemented — Project Brain (`src/atlas/project_brain/`)
 
-- No `src/` directory or application modules
-- No `pyproject.toml` or dependency configuration
-- No production code, scaffolding, or tests
-- No CI/CD configuration
-- No database schemas or migrations
-- No API server implementation
-- No Rhino or Grasshopper integration code
+| Layer | Status | Key artefacts |
+|-------|--------|---------------|
+| **Domain** | Complete | ProjectBrain aggregate, 6 entities, value objects, 10+ domain events, domain services |
+| **Application** | Complete | 8 use cases, commands, queries, DTOs, ProjectBrainRepository port |
+| **Infrastructure** | Complete | InMemoryProjectBrainRepository |
+| **Presentation (API)** | Complete | FastAPI app, 2 REST endpoints, OpenAPI, composition root, error handlers |
 
-The only code file in the repository is `atlas-engine/main.py` — a pre-existing stub unrelated to Architecture v1.0.
+Supporting engineering infrastructure:
+
+- `pyproject.toml` with FastAPI, Ruff, MyPy, pytest, import-linter
+- GitHub Actions CI (`make ci` — 142 tests passing)
+- `tests/unit/` and `tests/integration/` for Project Brain
+- [API Architecture](architecture/API_ARCHITECTURE.md) and [ADR-0025](../adr/0025-presentation-layer.md)
+
+### Not yet implemented
+
+| Category | Status |
+|----------|--------|
+| Other bounded contexts (Knowledge Model, Intent Engine, etc.) | Scaffold only |
+| Persistent repository (SQLite, PostgreSQL) | Deferred — Sprint 2 |
+| Event bus | Deferred — Sprint 3 |
+| Authentication / authorization | Deferred — Sprint 4 |
+| AI Gateway implementations | Scaffold only |
+| Rhino / Grasshopper adapters | Not started |
+| Knowledge Graph / Vector DB | Not started |
+| Other engine business logic | Scaffold only |
 
 ---
 
@@ -462,14 +482,17 @@ The only code file in the repository is `atlas-engine/main.py` — a pre-existin
 
 | Category | Count |
 |----------|-------|
-| Architecture Decision Records | 18 + index |
+| Architecture Decision Records | 27 + index (0001–0027) |
 | Product Requirement Documents | 8 active + 1 deprecated + index |
 | C4 Model documents | 4 levels + index |
+| Layer architecture documents | 4 layers + Architecture Index |
+| Governance documents | GOVERNANCE, DOCUMENTATION_GOVERNANCE |
 | Bible chapters | 30 (single file) |
 | Vision / Constitution / Principles | 4 |
-| Agent rules | 5 |
+| Sprint validation reports | 2 (Sprint 0, Sprint 1.4) |
+| Architecture audit reports | 3 |
 | Architecture Report | 1 (this file) |
-| **Total documentation files** | **42** (excluding plan, README, LICENSE, stub code) |
+| **Total documentation files** | **50+** |
 
 ---
 
@@ -479,11 +502,12 @@ The only code file in the repository is `atlas-engine/main.py` — a pre-existin
 |-----------|------|--------|
 | Architecture v1.0 approved | 2026-07-22 | Frozen |
 | Software Architecture Bible | 2026-07-22 | Complete |
-| ADRs 0001–0018 | 2026-07-22 | Accepted |
+| ADRs 0001–0027 | 2026-07-22 | Accepted |
 | PRDs 001–008 | 2026-07-22 | Active |
 | C4 Model Levels 1–4 | 2026-07-22 | Complete |
-| Implementation | — | Not started |
+| Sprint 0 engineering foundation | 2026-07-22 | Complete |
+| Sprint 1.4 Project Brain implementation | 2026-07-22 | Complete |
 
 ---
 
-*This report is the inventory of all architectural documentation for PE AI Studio v1.0. For implementation, begin with Constitution compliance, then PRD-001 (Project Brain) Phase 1, following the roadmap in Bible Chapter 30.*
+*This report inventories architectural documentation for PE AI Studio. For current implementation status, see [Sprint 1.4 Validation](SPRINT_1.4_VALIDATION.md). For Presentation Layer architecture, see [API Architecture](architecture/API_ARCHITECTURE.md).*
