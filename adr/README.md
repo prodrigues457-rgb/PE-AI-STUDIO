@@ -42,6 +42,7 @@ ADRs document significant architectural decisions: their context, the decision m
 | [ADR-0025](0025-presentation-layer.md) | Presentation Layer Architecture | Accepted | 19, 21 |
 | [ADR-0026](0026-no-shared-contracts-layer.md) | No shared/contracts Layer | Accepted | 20, 21 |
 | [ADR-0027](0027-repository-port-placement.md) | Repository Port Placement in Domain Layer | Accepted | 19, 21 |
+| [ADR-0028](0028-project-brain-persistence.md) | Project Brain Persistence Technology | Accepted | 19, 21 |
 
 ## ADR Format
 
@@ -61,3 +62,4 @@ Each ADR follows this structure:
 | 1.1 | 2026-07-22 | Added ADR-0025 Presentation Layer Architecture |
 | 1.2 | 2026-07-22 | ADR registry cleanup v2.0: ADR-0019–0023, ADR-0026 |
 | 1.3 | 2026-07-22 | Added ADR-0027 Repository Port Placement |
+| 1.4 | 2026-07-22 | Added ADR-0028 Project Brain Persistence (Sprint 2) |
