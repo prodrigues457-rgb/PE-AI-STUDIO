@@ -1,6 +1,7 @@
 {
     "files": [],
     "references": [
+        { "path": "./packages/event-bus" },
         { "path": "./packages/capability-registry" },
         { "path": "./packages/context" },
         { "path": "./packages/contracts" },
