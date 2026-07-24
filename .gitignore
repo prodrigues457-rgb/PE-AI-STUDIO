@@ -15,8 +15,11 @@ htmlcov/
 
 # Build artifacts
 dist/
+dist-electron/
+release/
 build/
 *.egg-info/
+node_modules/
 
 # Tool caches
 .import_linter_cache/

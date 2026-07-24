@@ -6,7 +6,7 @@
 **Audience:** Architects, engineers, release managers, DevOps  
 **Authority:** Official repository governance — post Architecture Documentation v1.3.2 approval
 
-**Related:** [GOVERNANCE](docs/GOVERNANCE.md) · [DOCUMENTATION_GOVERNANCE](docs/DOCUMENTATION_GOVERNANCE.md) · [ARCHITECTURE_QUALITY_GATES](docs/ARCHITECTURE_QUALITY_GATES.md) · [Repository Release Report](docs/REPOSITORY_RELEASE_REPORT.md) · [Roadmap 2.0](docs/ROADMAP_2_0.md)
+**Related:** [GOVERNANCE](docs/GOVERNANCE.md) · [Release Engineering Architecture](docs/engineering/RELEASE_ENGINEERING_ARCHITECTURE.md) (ENG08) · [DOCUMENTATION_GOVERNANCE](docs/DOCUMENTATION_GOVERNANCE.md) · [ARCHITECTURE_QUALITY_GATES](docs/ARCHITECTURE_QUALITY_GATES.md) · [Repository Release Report](docs/REPOSITORY_RELEASE_REPORT.md) · [Roadmap 2.0](docs/ROADMAP_2_0.md)
 
 ---
 
@@ -41,13 +41,13 @@ flowchart LR
     end
 ```
 
-| Stage | Description | Current state |
-|-------|-------------|---------------|
-| **Initialization** | Scaffold, CI, ADRs, Bible | Complete (Sprint 0) |
-| **Architecture approval** | Docs v1.3.2, authority reconciliation | **Complete** |
-| **First arch release** | `arch-v1.0.0` on `main` | **Pending merge** |
-| **Implementation releases** | SemVer tags on `main` | Phase 2+ |
-| **Production** | Protected `main`, remote, rollback policy | **Pending remote** |
+| Stage                       | Description                               | Current state       |
+| --------------------------- | ----------------------------------------- | ------------------- |
+| **Initialization**          | Scaffold, CI, ADRs, Bible                 | Complete (Sprint 0) |
+| **Architecture approval**   | Docs v1.3.2, authority reconciliation     | **Complete**        |
+| **First arch release**      | `arch-v1.0.0` on `main`                   | **Pending merge**   |
+| **Implementation releases** | SemVer tags on `main`                     | Phase 2+            |
+| **Production**              | Protected `main`, remote, rollback policy | **Pending remote**  |
 
 ---
 
@@ -57,46 +57,46 @@ Two **independent** version streams:
 
 ### 3.1 Architecture version
 
-| Attribute | Value |
-|-----------|-------|
-| **Current** | Architecture v1.0 (Bible frozen, CTO-approved) |
-| **Documentation gate** | v1.3.2 (Closure Gate GO) |
-| **Git tag family** | `arch-v{major}.{minor}.{patch}` |
-| **First release** | **`arch-v1.0.0`** — Architecture Release 1.0.0 |
+| Attribute              | Value                                          |
+| ---------------------- | ---------------------------------------------- |
+| **Current**            | Architecture v1.0 (Bible frozen, CTO-approved) |
+| **Documentation gate** | v1.3.2 (Closure Gate GO)                       |
+| **Git tag family**     | `arch-v{major}.{minor}.{patch}`                |
+| **First release**      | **`arch-v1.0.0`** — Architecture Release 1.0.0 |
 
 Architecture tags mark **documentation and governance corpus** milestones. They do not require runnable implementation beyond what validation reports describe.
 
 ### 3.2 Implementation version (SemVer)
 
-| Tag | Meaning | Example |
-|-----|---------|---------|
+| Tag                  | Meaning           | Example  |
+| -------------------- | ----------------- | -------- |
 | `vMAJOR.MINOR.PATCH` | Runnable codebase | `v1.0.0` |
 
-| Bump | When |
-|------|------|
+| Bump      | When                                                               |
+| --------- | ------------------------------------------------------------------ |
 | **MAJOR** | Breaking domain/API contract; Constitution-level change → `v2.0.0` |
-| **MINOR** | Roadmap phase delivery (Phase 2 = `v1.1.0`) | |
-| **PATCH** | Bug fix, doc correction, hotfix | `v1.0.1` |
+| **MINOR** | Roadmap phase delivery (Phase 2 = `v1.1.0`)                        |          |
+| **PATCH** | Bug fix, doc correction, hotfix                                    | `v1.0.1` |
 
 **Alignment with [Roadmap 2.0](docs/ROADMAP_2_0.md):**
 
-| Phase | Tag |
-|-------|-----|
+| Phase                        | Tag      |
+| ---------------------------- | -------- |
 | 1 — Project Brain Foundation | `v1.0.0` |
-| 2 — Persistence | `v1.1.0` |
-| 3 — Events | `v1.2.0` |
-| … | … |
-| 7 — Production | `v2.0.0` |
+| 2 — Persistence              | `v1.1.0` |
+| 3 — Events                   | `v1.2.0` |
+| …                            | …        |
+| 7 — Production               | `v2.0.0` |
 
 ### 3.3 Documentation version
 
-| Document class | Version field | Authority |
-|----------------|---------------|-----------|
-| Bible | 1.0 (frozen) | CTO |
-| GOVERNANCE | 2.1 | Chief architect |
-| DOCUMENTATION_GOVERNANCE | 1.0 | Chief architect |
-| Layer docs | Per metadata | Architecture team |
-| Closure Gate | v1.3.2 | Audit record |
+| Document class           | Version field | Authority         |
+| ------------------------ | ------------- | ----------------- |
+| Bible                    | 1.0 (frozen)  | CTO               |
+| GOVERNANCE               | 2.1           | Chief architect   |
+| DOCUMENTATION_GOVERNANCE | 1.0           | Chief architect   |
+| Layer docs               | Per metadata  | Architecture team |
+| Closure Gate             | v1.3.2        | Audit record      |
 
 **Implementation Version registry:** [IMPLEMENTATION_VERSION.md](docs/IMPLEMENTATION_VERSION.md) — updated at every sprint close.
 
@@ -128,35 +128,35 @@ gitGraph
 
 ### 4.1 `main`
 
-| Rule | Detail |
-|------|--------|
-| **Purpose** | Production-ready, tagged release history |
-| **Protection** | No direct push; PR or release merge only |
-| **CI** | `make ci` required; `make docs-check` required at release |
-| **Contents** | Only merged, validated work |
+| Rule           | Detail                                                    |
+| -------------- | --------------------------------------------------------- |
+| **Purpose**    | Production-ready, tagged release history                  |
+| **Protection** | No direct push; PR or release merge only                  |
+| **CI**         | `make ci` required; `make docs-check` required at release |
+| **Contents**   | Only merged, validated work                               |
 
 Every commit on `main` must be releasable or immediately followed by a release tag.
 
 ### 4.2 `develop`
 
-| Rule | Detail |
-|------|--------|
-| **Purpose** | Integration branch for next release |
+| Rule             | Detail                                         |
+| ---------------- | ---------------------------------------------- |
+| **Purpose**      | Integration branch for next release            |
 | **Created from** | `main` at Architecture Release 1.0.0 bootstrap |
-| **Merge target** | `feature/*`, `experiment/*` (if promoted) |
-| **Merge source** | `release/*` back-merge after release |
-| **CI** | `make ci` required on merge |
+| **Merge target** | `feature/*`, `experiment/*` (if promoted)      |
+| **Merge source** | `release/*` back-merge after release           |
+| **CI**           | `make ci` required on merge                    |
 
 `develop` may be temporarily ahead of `main` during active phase delivery.
 
 ### 4.3 `feature/*`
 
-| Rule | Detail |
-|------|--------|
-| **Purpose** | Sprint stories, cohesive features |
-| **Created from** | `develop` |
-| **Merged to** | `develop` via PR |
-| **Lifetime** | Delete after merge |
+| Rule             | Detail                            |
+| ---------------- | --------------------------------- |
+| **Purpose**      | Sprint stories, cohesive features |
+| **Created from** | `develop`                         |
+| **Merged to**    | `develop` via PR                  |
+| **Lifetime**     | Delete after merge                |
 
 **Naming:**
 
@@ -179,11 +179,11 @@ sprint-{N}/{story}-{short-slug}    # legacy — migrate to feature/*
 
 ### 4.4 `release/*`
 
-| Rule | Detail |
-|------|--------|
-| **Purpose** | Stabilize version before tag |
-| **Created from** | `develop` |
-| **Merged to** | `main` **and** `develop` |
+| Rule                | Detail                                                             |
+| ------------------- | ------------------------------------------------------------------ |
+| **Purpose**         | Stabilize version before tag                                       |
+| **Created from**    | `develop`                                                          |
+| **Merged to**       | `main` **and** `develop`                                           |
 | **Allowed changes** | Bug fixes, release notes, version bumps only — **no new features** |
 
 **Naming:**
@@ -200,12 +200,12 @@ release/arch-v{major}.{minor}.{patch}
 
 ### 4.5 `hotfix/*`
 
-| Rule | Detail |
-|------|--------|
-| **Purpose** | Urgent fix on released version |
-| **Created from** | Tag on `main` (e.g. `v1.0.0`) |
-| **Merged to** | `main` **and** `develop` |
-| **Tag** | Patch bump (`v1.0.1`) |
+| Rule             | Detail                         |
+| ---------------- | ------------------------------ |
+| **Purpose**      | Urgent fix on released version |
+| **Created from** | Tag on `main` (e.g. `v1.0.0`)  |
+| **Merged to**    | `main` **and** `develop`       |
+| **Tag**          | Patch bump (`v1.0.1`)          |
 
 **Naming:** `hotfix/{short-slug}`
 
@@ -213,12 +213,12 @@ release/arch-v{major}.{minor}.{patch}
 
 ### 4.6 `experiment/*`
 
-| Rule | Detail |
-|------|--------|
-| **Purpose** | Spikes, prototypes, ADR feasibility — **may never merge** |
-| **Created from** | `develop` |
-| **Merged to** | `develop` only if promoted via ADR + PR |
-| **Lifetime** | Delete after 30 days if abandoned |
+| Rule             | Detail                                                    |
+| ---------------- | --------------------------------------------------------- |
+| **Purpose**      | Spikes, prototypes, ADR feasibility — **may never merge** |
+| **Created from** | `develop`                                                 |
+| **Merged to**    | `develop` only if promoted via ADR + PR                   |
+| **Lifetime**     | Delete after 30 days if abandoned                         |
 
 **Naming:** `experiment/{topic}`
 
@@ -235,22 +235,22 @@ release/arch-v{major}.{minor}.{patch}
 
 ### 4.7 Legacy branches (retire at Architecture Release 1.0.0)
 
-| Branch | Action |
-|--------|--------|
-| `sprint-1-approved` | Delete after merge (duplicate of old `main`) |
-| `sprint-1/1.1a-shared-domain-foundation` | Merge to `main` + `develop`; delete |
+| Branch                                   | Action                                       |
+| ---------------------------------------- | -------------------------------------------- |
+| `sprint-1-approved`                      | Delete after merge (duplicate of old `main`) |
+| `sprint-1/1.1a-shared-domain-foundation` | Merge to `main` + `develop`; delete          |
 
 ---
 
 ## 5. Merge Strategy
 
-| Branch type | Merge method | Rationale |
-|-------------|--------------|-----------|
-| `feature/*` → `develop` | **Squash merge** (preferred) or merge commit | Clean history; one commit per story |
-| `experiment/*` → `develop` | Merge commit | Preserve spike history if promoted |
-| `release/*` → `main` | **Merge commit** | Preserve release boundary |
-| `release/*` → `develop` | Merge commit | Back-merge fixes |
-| `hotfix/*` → `main` + `develop` | Merge commit | Traceable patch lineage |
+| Branch type                     | Merge method                                 | Rationale                           |
+| ------------------------------- | -------------------------------------------- | ----------------------------------- |
+| `feature/*` → `develop`         | **Squash merge** (preferred) or merge commit | Clean history; one commit per story |
+| `experiment/*` → `develop`      | Merge commit                                 | Preserve spike history if promoted  |
+| `release/*` → `main`            | **Merge commit**                             | Preserve release boundary           |
+| `release/*` → `develop`         | Merge commit                                 | Back-merge fixes                    |
+| `hotfix/*` → `main` + `develop` | Merge commit                                 | Traceable patch lineage             |
 
 **Forbidden:**
 
@@ -280,11 +280,11 @@ Never use lightweight tags for releases.
 
 ### 6.2 Tag families
 
-| Family | Example | When |
-|--------|---------|------|
-| Architecture | `arch-v1.0.0` | Documentation closure; Bible/ADR/C4 milestone |
-| Implementation | `v1.0.0` | Runnable sprint/phase close |
-| Legacy sprint | `sprint-1-complete` | **Historical only** — do not create new |
+| Family         | Example             | When                                          |
+| -------------- | ------------------- | --------------------------------------------- |
+| Architecture   | `arch-v1.0.0`       | Documentation closure; Bible/ADR/C4 milestone |
+| Implementation | `v1.0.0`            | Runnable sprint/phase close                   |
+| Legacy sprint  | `sprint-1-complete` | **Historical only** — do not create new       |
 
 ### 6.3 Tag signing (recommended)
 
@@ -300,11 +300,11 @@ git tag -s arch-v1.0.0 -m "Architecture Release 1.0.0"
 
 ### 7.1 Implementation rollback
 
-| Scenario | Action |
-|----------|--------|
+| Scenario              | Action                                                                |
+| --------------------- | --------------------------------------------------------------------- |
 | Bad release on `main` | Create `hotfix/*` from previous tag; or revert merge commit on `main` |
-| Bad tag (not pushed) | `git tag -d v1.0.1`; fix; re-tag |
-| Bad tag (pushed) | **Never delete public tags** — release `v1.0.2` hotfix forward |
+| Bad tag (not pushed)  | `git tag -d v1.0.1`; fix; re-tag                                      |
+| Bad tag (pushed)      | **Never delete public tags** — release `v1.0.2` hotfix forward        |
 
 ### 7.2 Documentation rollback
 
@@ -328,11 +328,11 @@ CTO-approved bypass of CI gate permitted for production incident only. Requireme
 
 ## 8. Release Strategy
 
-| Release type | Branch | Tag | Validation |
-|--------------|--------|-----|------------|
-| **Architecture** | `release/arch-v*` → `main` | `arch-v*.*.*` | Closure Gate + `make docs-check` |
-| **Implementation** | `release/v*` → `main` | `v*.*.*` | Sprint validation + `make ci` |
-| **Hotfix** | `hotfix/*` → `main` + `develop` | Patch tag | CI + targeted tests |
+| Release type       | Branch                          | Tag           | Validation                       |
+| ------------------ | ------------------------------- | ------------- | -------------------------------- |
+| **Architecture**   | `release/arch-v*` → `main`      | `arch-v*.*.*` | Closure Gate + `make docs-check` |
+| **Implementation** | `release/v*` → `main`           | `v*.*.*`      | Sprint validation + `make ci`    |
+| **Hotfix**         | `hotfix/*` → `main` + `develop` | Patch tag     | CI + targeted tests              |
 
 **Cadence:** Per [Roadmap 2.0](docs/ROADMAP_2_0.md) phases. Architecture releases as needed (rare).
 
@@ -352,16 +352,16 @@ Format:
 
 ### 9.1 Types
 
-| Type | Use |
-|------|-----|
-| `feat` | New feature |
-| `fix` | Bug fix |
-| `docs` | Documentation only |
-| `test` | Tests only |
+| Type       | Use                |
+| ---------- | ------------------ |
+| `feat`     | New feature        |
+| `fix`      | Bug fix            |
+| `docs`     | Documentation only |
+| `test`     | Tests only         |
 | `refactor` | No behavior change |
-| `chore` | Tooling, CI, deps |
-| `style` | Formatting |
-| `perf` | Performance |
+| `chore`    | Tooling, CI, deps  |
+| `style`    | Formatting         |
+| `perf`     | Performance        |
 
 ### 9.2 Scopes
 
@@ -396,17 +396,17 @@ Require `!` after type/scope and `BREAKING CHANGE:` footer. Require ADR before m
 
 ### 10.1 What this release includes
 
-| Component | Version / state |
-|-----------|-----------------|
+| Component                   | Version / state                       |
+| --------------------------- | ------------------------------------- |
 | Software Architecture Bible | v1.0 (+ Ch. 20 reconciliation v1.0.1) |
-| ADR registry | 0001–0027 continuous |
-| C4 Model | Reconciled (§4.8 v1.2) |
-| Layer architecture docs | Complete (4 layers + Index) |
-| GOVERNANCE | v2.1 |
-| DOCUMENTATION_GOVERNANCE | v1.0 |
-| Quality Gates | v1.0 defined |
-| Closure Gate | v1.3.2 GO |
-| Implementation Readiness | v4.0 reconciled |
+| ADR registry                | 0001–0027 continuous                  |
+| C4 Model                    | Reconciled (§4.8 v1.2)                |
+| Layer architecture docs     | Complete (4 layers + Index)           |
+| GOVERNANCE                  | v2.1                                  |
+| DOCUMENTATION_GOVERNANCE    | v1.0                                  |
+| Quality Gates               | v1.0 defined                          |
+| Closure Gate                | v1.3.2 GO                             |
+| Implementation Readiness    | v4.0 reconciled                       |
 
 ### 10.2 What this release does not require
 
@@ -559,10 +559,10 @@ git push origin --tags
 
 **Branch protection rules (GitHub):**
 
-| Branch | Rules |
-|--------|-------|
-| `main` | Require PR; require `CI` status; no force push; require linear history optional |
-| `develop` | Require PR; require `CI` status; no force push |
+| Branch    | Rules                                                                           |
+| --------- | ------------------------------------------------------------------------------- |
+| `main`    | Require PR; require `CI` status; no force push; require linear history optional |
+| `develop` | Require PR; require `CI` status; no force push                                  |
 
 ---
 
@@ -577,7 +577,7 @@ git push origin --tags
 
 ## Document History
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 1.0 | 2026-07-22 | Initial guide — mainline + sprint branches |
-| 2.0 | 2026-07-22 | Production-ready governance; GitFlow model; Architecture Release 1.0.0; rollback; experiment branches |
+| Version | Date       | Changes                                                                                               |
+| ------- | ---------- | ----------------------------------------------------------------------------------------------------- |
+| 1.0     | 2026-07-22 | Initial guide — mainline + sprint branches                                                            |
+| 2.0     | 2026-07-22 | Production-ready governance; GitFlow model; Architecture Release 1.0.0; rollback; experiment branches |
