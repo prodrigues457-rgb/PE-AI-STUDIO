@@ -4,6 +4,14 @@
         "rootDir": "src",
         "outDir": "dist"
     },
-    "references": [{ "path": "../core" }, { "path": "../shared" }],
+    "references": [
+        { "path": "../agent-orchestrator" },
+        { "path": "../capability-registry" },
+        { "path": "../context" },
+        { "path": "../core" },
+        { "path": "../event-bus" },
+        { "path": "../memory-engine" },
+        { "path": "../shared" }
+    ],
     "include": ["src/**/*.ts"]
 }

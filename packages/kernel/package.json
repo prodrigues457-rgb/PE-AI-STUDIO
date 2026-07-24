@@ -16,7 +16,12 @@
         "typecheck": "tsc -p tsconfig.json --noEmit"
     },
     "dependencies": {
+        "@pe-ai/agent-orchestrator": "workspace:*",
+        "@pe-ai/capability-registry": "workspace:*",
+        "@pe-ai/context": "workspace:*",
         "@pe-ai/core": "workspace:*",
+        "@pe-ai/event-bus": "workspace:*",
+        "@pe-ai/memory-engine": "workspace:*",
         "@pe-ai/shared": "workspace:*"
     },
     "devDependencies": {

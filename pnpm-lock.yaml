@@ -70,6 +70,24 @@ importers:
         specifier: ^0.14.6
         version: 0.14.7
 
+  packages/agent-orchestrator:
+    devDependencies:
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
+  packages/capability-registry:
+    devDependencies:
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
+  packages/context:
+    devDependencies:
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
   packages/contracts:
     devDependencies:
       typescript:
@@ -88,6 +106,12 @@ importers:
         specifier: ^5.7.3
         version: 5.9.3
 
+  packages/event-bus:
+    devDependencies:
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
   packages/grasshopper:
     devDependencies:
       typescript:
@@ -96,9 +120,24 @@ importers:
 
   packages/kernel:
     dependencies:
+      '@pe-ai/agent-orchestrator':
+        specifier: workspace:*
+        version: link:../agent-orchestrator
+      '@pe-ai/capability-registry':
+        specifier: workspace:*
+        version: link:../capability-registry
+      '@pe-ai/context':
+        specifier: workspace:*
+        version: link:../context
       '@pe-ai/core':
         specifier: workspace:*
         version: link:../core
+      '@pe-ai/event-bus':
+        specifier: workspace:*
+        version: link:../event-bus
+      '@pe-ai/memory-engine':
+        specifier: workspace:*
+        version: link:../memory-engine
       '@pe-ai/shared':
         specifier: workspace:*
         version: link:../shared
@@ -108,6 +147,12 @@ importers:
         version: 5.9.3
 
   packages/memory:
+    devDependencies:
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
+  packages/memory-engine:
     devDependencies:
       typescript:
         specifier: ^5.7.3
