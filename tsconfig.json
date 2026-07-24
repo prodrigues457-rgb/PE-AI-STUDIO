@@ -8,6 +8,7 @@
         { "path": "./packages/grasshopper" },
         { "path": "./packages/kernel" },
         { "path": "./packages/memory" },
+        { "path": "./packages/memory-engine" },
         { "path": "./packages/rhino" },
         { "path": "./packages/shared" },
         { "path": "./packages/workflow" },
