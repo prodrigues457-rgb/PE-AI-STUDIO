@@ -20,7 +20,7 @@ function createWindow() {
         height: 800,
         show: false,
         webPreferences: {
-            preload: path.join(__dirname, 'preload.js'),
+            preload: path.join(__dirname, 'preload.mjs'),
             contextIsolation: true,
             nodeIntegration: false,
         },
@@ -54,7 +54,12 @@ function createMenu() {
         },
         {
             label: 'View',
-            submenu: [{ role: 'reload' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'resetZoom' }],
+            submenu: [
+                { role: 'reload' },
+                { role: 'toggleDevTools' },
+                { type: 'separator' },
+                { role: 'resetZoom' },
+            ],
         },
     ];
     Menu.setApplicationMenu(Menu.buildFromTemplate(template));
